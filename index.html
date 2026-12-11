@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все методы сортировки в Python — Интерактивный справочник и практикум</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифтов Inter и JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Подключение иконок Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Подключение Highlight.js для подсветки кода Python -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        python: {
+                            blue: '#3776AB',
+                            yellow: '#FFD43B',
+                            dark: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Уведомление о копировании (вместо alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message" class="text-sm font-medium">Код скопирован в буфер обмена!</span>
+    </div>
+
+    <!-- Верхняя навигационная панель -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Логотип -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                    <i class="fa-brands fa-python text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight block leading-none">PySort<span class="text-blue-600 dark:text-blue-400">.edu</span></span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Алгоритмы сортировки</span>
+                </div>
+            </a>
+
+            <!-- Навигация для десктопа -->
+            <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+                <a href="#visualizer" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition">Визуализатор</a>
+                <a href="#builtin" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition">Встроенные (Timsort)</a>
+                <a href="#algorithms" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition">Алгоритмы</a>
+                <a href="#comparison" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition">Сравнение</a>
+                <a href="#quiz" class="px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-graduation-cap"></i> Тест
+                </a>
+            </nav>
+
+            <!-- Кнопки управления (Тема и мобильное меню) -->
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" aria-label="Переключить тему" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+                <button id="mobile-menu-btn" aria-label="Меню" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Мобильное выпадающее меню -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
+            <a href="#visualizer" class="mobile-link block px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Интерактивный визуализатор</a>
+            <a href="#builtin" class="mobile-link block px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Встроенные: sort() и sorted()</a>
+            <a href="#algorithms" class="mobile-link block px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Классические алгоритмы</a>
+            <a href="#non-comparison" class="mobile-link block px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Не-сравнительные сортировки</a>
+            <a href="#comparison" class="mobile-link block px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Сравнительная таблица</a>
+            <a href="#quiz" class="mobile-link block px-3 py-2.5 rounded-lg bg-blue-600 text-white font-medium text-center mt-2">Пройти итоговый тест</a>
+        </div>
+    </header>
+
+    <!-- Главный контейнер -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20">
+
+        <!-- Hero-секция -->
+        <section class="text-center max-w-4xl mx-auto space-y-6 pt-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                Полное руководство: от Timsort до Radix Sort
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Все методы сортировки в <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-amber-300">Python</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                Изучите внутреннее устройство встроенных функций <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-blue-600 dark:text-blue-400">sort()</code> и <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-blue-600 dark:text-blue-400">sorted()</code>, посмотрите вживую, как работают классические алгоритмы, и проверьте знания на практике.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="#visualizer" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-play"></i> Запустить визуализатор
+                </a>
+                <a href="#quiz" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> Перейти к тесту (12 вопросов)
+                </a>
+            </div>
+        </section>
+
+        <!-- 1. ИНТЕРАКТИВНЫЙ ВИЗУАЛИЗАТОР СОРТИРОВОК -->
+        <section id="visualizer" class="scroll-mt-24">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+                <!-- Шапка визуализатора -->
+                <div class="p-6 sm:p-8 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div>
+                        <div class="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold text-sm mb-1">
+                            <i class="fa-solid fa-chart-simple"></i> ИНТЕРАКТИВНАЯ ПЕСОЧНИЦА
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold">Визуализатор алгоритмов сортировки</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Наблюдайте за сравнениями и перестановками элементов в реальном времени.</p>
+                    </div>
+
+                    <!-- Счётчики операций -->
+                    <div class="flex flex-wrap gap-3">
+                        <div class="bg-slate-50 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-[130px]">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Сравнения</span>
+                            <span id="stat-comparisons" class="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">0</span>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-[130px]">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Перестановки / Записи</span>
+                            <span id="stat-swaps" class="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">0</span>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-[130px]">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Сложность (Средн.)</span>
+                            <span id="stat-complexity" class="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">O(n²)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель управления -->
+                <div class="p-4 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
+                    <!-- Выбор алгоритма -->
+                    <div class="lg:col-span-4">
+                        <label for="algo-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Алгоритм</label>
+                        <select id="algo-select" class="w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="bubble">Bubble Sort (Пузырьком)</option>
+                            <option value="selection">Selection Sort (Выбором)</option>
+                            <option value="insertion">Insertion Sort (Вставками)</option>
+                            <option value="merge">Merge Sort (Слиянием)</option>
+                            <option value="quick">Quick Sort (Быстрая)</option>
+                            <option value="heap">Heap Sort (Пирамидальная)</option>
+                        </select>
+                    </div>
+
+                    <!-- Размер массива -->
+                    <div class="lg:col-span-3">
+                        <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                            <span>РАЗМЕР МАССИВА</span>
+                            <span id="size-val" class="font-mono text-slate-800 dark:text-slate-200">30</span>
+                        </div>
+                        <input id="array-size" type="range" min="10" max="70" value="30" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+                    </div>
+
+                    <!-- Скорость анимации -->
+                    <div class="lg:col-span-2">
+                        <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                            <span>СКОРОСТЬ</span>
+                            <span id="speed-val" class="font-mono text-slate-800 dark:text-slate-200">Средняя</span>
+                        </div>
+                        <input id="anim-speed" type="range" min="1" max="100" value="65" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="lg:col-span-3 flex items-center gap-2 pt-2 sm:pt-5 lg:pt-5">
+                        <button id="btn-shuffle" class="flex-1 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-shuffle"></i> Сброс
+                        </button>
+                        <button id="btn-start" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Старт
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Область отрисовки столбцов -->
+                <div class="p-4 sm:p-8 bg-slate-900 relative">
+                    <div id="bars-container" class="h-64 sm:h-80 w-full flex items-end justify-center gap-[2px] sm:gap-1 pt-6">
+                        <!-- Столбцы генерируются через JS -->
+                    </div>
+
+                    <!-- Легенда цветов -->
+                    <div class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-slate-300">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-blue-500 inline-block"></span> Неотсортирован
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span> Сравнение
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Перестановка / Запись
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-purple-500 inline-block"></span> Опорный элемент (Pivot)
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-emerald-400 inline-block"></span> Отсортирован
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ВСТРОЕННЫЕ МЕТОДЫ PYTHON: list.sort() И sorted() -->
+        <section id="builtin" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-blue-600 pl-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Стандартная библиотека Python</span>
+                <h2 class="text-2xl sm:text-3xl font-bold mt-1">Встроенная сортировка: <code class="font-mono text-blue-600 dark:text-blue-400">list.sort()</code> и <code class="font-mono text-blue-600 dark:text-blue-400">sorted()</code></h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Карточка отличий -->
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                    <h3 class="text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-code-compare text-blue-600"></i> В чём ключевая разница?
+                    </h3>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                        В реальной разработке на Python вы почти всегда будете использовать встроенные инструменты, написанные на C, так как они работают в десятки раз быстрее любого кода на чистом Python.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 space-y-2">
+                            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 text-base">list.sort(key=None, reverse=False)</div>
+                            <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside">
+                                <li><strong>Метод класса <code class="font-mono">list</code></strong> — работает <em>только</em> со списками.</li>
+                                <li>Сортирует <strong>на месте (in-place)</strong>, изменяя исходный список.</li>
+                                <li>Возвращает <code class="font-mono text-rose-500">None</code> (частая ошибка новичков: <code class="font-mono">a = a.sort()</code>).</li>
+                                <li>Экономит память: не создаёт копию списка.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-2">
+                            <div class="font-mono font-bold text-amber-700 dark:text-amber-300 text-base">sorted(iterable, key=None, reverse=False)</div>
+                            <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside">
+                                <li><strong>Встроенная функция</strong> — принимает <em>любой</em> итерируемый объект (список, кортеж, строку, множество, словарь).</li>
+                                <li>Не изменяет исходную коллекцию.</li>
+                                <li>Всегда возвращает <strong>новый отсортированный <code class="font-mono">list</code></strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Примеры кода -->
+                    <div class="relative rounded-xl overflow-hidden border border-slate-700">
+                        <div class="bg-slate-800 px-4 py-2 flex items-center justify-between text-xs text-slate-400">
+                            <span class="font-mono">builtin_sorting.py</span>
+                            <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Копировать
+                            </button>
+                        </div>
+                        <pre class="m-0"><code class="language-python text-sm"># 1. Разница между list.sort() и sorted()
+nums = [4, 1, 7, 3]
+res = nums.sort()
+print(res)   # None! Исходный список изменился:
+print(nums)  # [1, 3, 4, 7]
+
+tuple_data = (4, 1, 7, 3)
+new_list = sorted(tuple_data, reverse=True)
+print(new_list)    # [7, 4, 3, 1] (всегда возвращает list)
+print(tuple_data)  # (4, 1, 7, 3) (исходный кортеж не тронут)
+
+# 2. Параметр key — сортировка по ключу (функция применяется к каждому элементу 1 раз)
+words = ["питон", "код", "алгоритм", "баг"]
+print(sorted(words, key=len))  # ['код', 'баг', 'питон', 'алгоритм']
+
+# 3. Сложная сортировка: по длине (возрастание), затем по алфавиту
+users = [("Анна", 25), ("Иван", 20), ("Борис", 25)]
+# Сортируем по возрасту, а при равенстве — по имени:
+print(sorted(users, key=lambda u: (u[1], u[0])))
+# [('Иван', 20), ('Анна', 25), ('Борис', 25)]</code></pre>
+                    </div>
+                </div>
+
+                <!-- Карточка про Timsort и Устойчивость -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-lg flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold">
+                            <i class="fa-solid fa-bolt"></i> ПОД КАПОТОМ PYTHON
+                        </div>
+                        <h3 class="text-2xl font-bold">Алгоритм Timsort</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Создан Тимом Питерсом в 2002 году специально для Python. Это <strong>гибридный устойчивый алгоритм</strong>, объединяющий <strong>сортировку вставками (Insertion Sort)</strong> и <strong>сортировку слиянием (Merge Sort)</strong>.
+                        </p>
+                        <div class="space-y-3 text-sm text-slate-300 pt-2">
+                            <div class="flex gap-3">
+                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
+                                <div><strong class="text-white">Ищет упорядоченные подмассивы (runs):</strong> реальные данные почти всегда частично отсортированы. Timsort находит такие участки за <code class="font-mono text-amber-300">O(n)</code>.</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
+                                <div><strong class="text-white">Маленькие блоки:</strong> участки длиной менее 32–64 элементов досортировываются вставками.</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
+                                <div><strong class="text-white">Устойчивость (Stability):</strong> элементы с равными ключами гарантированно сохраняют свой исходный взаимный порядок.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-700 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-800/90 p-2.5 rounded-xl">
+                            <span class="text-[11px] text-slate-400 block">Лучшее</span>
+                            <span class="font-mono font-bold text-emerald-400 text-sm">O(n)</span>
+                        </div>
+                        <div class="bg-slate-800/90 p-2.5 rounded-xl">
+                            <span class="text-[11px] text-slate-400 block">Среднее</span>
+                            <span class="font-mono font-bold text-amber-300 text-sm">O(n log n)</span>
+                        </div>
+                        <div class="bg-slate-800/90 p-2.5 rounded-xl">
+                            <span class="text-[11px] text-slate-400 block">Худшее</span>
+                            <span class="font-mono font-bold text-rose-400 text-sm">O(n log n)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. КЛАССИЧЕСКИЕ АЛГОРИТМЫ СОРТИРОВКИ -->
+        <section id="algorithms" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-indigo-600 pl-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Фундаментальная теория и код</span>
+                <h2 class="text-2xl sm:text-3xl font-bold mt-1">Классические алгоритмы сортировки сравнением</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Выберите алгоритм ниже, чтобы изучить принцип работы, пошаговый разбор примера и реализацию на Python.</p>
+            </div>
+
+            <!-- Вкладки выбора алгоритма -->
+            <div class="flex flex-wrap gap-2" id="algo-tabs">
+                <button data-target="panel-bubble" class="algo-tab active px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white shadow-sm transition">1. Пузырьком (Bubble)</button>
+                <button data-target="panel-selection" class="algo-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition">2. Выбором (Selection)</button>
+                <button data-target="panel-insertion" class="algo-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition">3. Вставками (Insertion)</button>
+                <button data-target="panel-merge" class="algo-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition">4. Слиянием (Merge)</button>
+                <button data-target="panel-quick" class="algo-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition">5. Быстрая (Quick)</button>
+                <button data-target="panel-heap" class="algo-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition">6. Пирамидальная (Heap)</button>
+            </div>
+
+            <!-- Контейнер карточек алгоритмов -->
+            <div id="algo-panels">
+
+                <!-- 1. BUBBLE SORT -->
+                <div id="panel-bubble" class="algo-panel bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-2xl font-bold">Сортировка пузырьком (Bubble Sort)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Устойчивый</span>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Алгоритм многократно проходит по списку, сравнивая соседние элементы. Если левый элемент больше правого, они меняются местами. Таким образом, за каждый проход самый большой из оставшихся элементов «всплывает» на своё место в конце списка.
+                            </p>
+
+                            <!-- Метрики сложности -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Лучшее</span>
+                                    <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">O(n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Среднее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Худшее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Память</span>
+                                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">O(1)</span>
+                                </div>
+                            </div>
+
+                            <!-- Пошаговый пример -->
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Разбор примера: <code class="font-mono text-slate-800 dark:text-slate-200">[5, 1, 4, 2]</code></div>
+                                <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                                    <div>Проход 1: [<strong>5, 1</strong>, 4, 2] → [1, <strong>5, 4</strong>, 2] → [1, 4, <strong>5, 2</strong>] → [1, 4, 2, <span class="text-emerald-500 font-bold">5</span>]</div>
+                                    <div>Проход 2: [<strong>1, 4</strong>, 2, 5] → [1, <strong>4, 2</strong>, 5] → [1, 2, <span class="text-emerald-500 font-bold">4, 5</span>]</div>
+                                    <div>Проход 3: [<strong>1, 2</strong>, 4, 5] → обменов нет, алгоритм завершается досрочно!</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-plus-circle mr-1.5"></i><strong>Плюсы:</strong> предельно прост, не требует доп. памяти, определяет уже отсортированный массив за O(n).</div>
+                                <div class="text-rose-700 dark:text-rose-400"><i class="fa-solid fa-minus-circle mr-1.5"></i><strong>Минусы:</strong> крайне медленный на больших данных из-за квадратичной сложности O(n²).</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="relative rounded-2xl overflow-hidden border border-slate-700 flex-1 flex flex-col">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-mono">bubble_sort.py</span>
+                                    <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Копировать
+                                    </button>
+                                </div>
+                                <pre class="m-0 flex-1"><code class="language-python text-sm h-full">def bubble_sort(arr: list[int]) -> list[int]:
+    """Оптимизированная сортировка пузырьком."""
+    n = len(arr)
+    for i in range(n):
+        swapped = False  # Флаг наличия перестановок
+        # Последние i элементов уже на своих местах
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                # Меняем элементы местами
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        
+        # Если за проход не было ни одной перестановки,
+        # массив уже полностью отсортирован
+        if not swapped:
+            break
+    return arr
+
+# Пример запуска:
+data = [64, 34, 25, 12, 22, 11, 90]
+print(bubble_sort(data))  # [11, 12, 22, 25, 34, 64, 90]</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. SELECTION SORT -->
+                <div id="panel-selection" class="algo-panel hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-2xl font-bold">Сортировка выбором (Selection Sort)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Неустойчивый</span>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Список условно делится на отсортированную левую часть и неотсортированную правую. На каждом шаге алгоритм находит <strong>минимальный элемент</strong> в неотсортированной части и меняет его местами с первым элементом этой части.
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Лучшее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Среднее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Худшее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Память</span>
+                                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">O(1)</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Разбор примера: <code class="font-mono text-slate-800 dark:text-slate-200">[29, 10, 14, 37]</code></div>
+                                <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                                    <div>Шаг 1: мин. в [29, <strong>10</strong>, 14, 37] это 10 → меняем с 29 → [<span class="text-emerald-500 font-bold">10</span>, 29, 14, 37]</div>
+                                    <div>Шаг 2: мин. в [29, <strong>14</strong>, 37] это 14 → меняем с 29 → [<span class="text-emerald-500 font-bold">10, 14</span>, 29, 37]</div>
+                                    <div>Шаг 3: мин. в [<strong>29</strong>, 37] это 29 → остаётся на месте → [<span class="text-emerald-500 font-bold">10, 14, 29, 37</span>]</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-plus-circle mr-1.5"></i><strong>Плюсы:</strong> делает минимально возможное число перестановок — не более <code class="font-mono">n - 1</code> (полезно, когда запись в память дорога).</div>
+                                <div class="text-rose-700 dark:text-rose-400"><i class="fa-solid fa-minus-circle mr-1.5"></i><strong>Минусы:</strong> всегда делает O(n²) сравнений, даже если массив уже отсортирован. Неустойчив.</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="relative rounded-2xl overflow-hidden border border-slate-700 flex-1 flex flex-col">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-mono">selection_sort.py</span>
+                                    <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Копировать
+                                    </button>
+                                </div>
+                                <pre class="m-0 flex-1"><code class="language-python text-sm h-full">def selection_sort(arr: list[int]) -> list[int]:
+    """Сортировка выбором минимального элемента."""
+    n = len(arr)
+    for i in range(n - 1):
+        min_idx = i  # Индекс предполагаемого минимума
+        # Ищем реальный минимум в оставшейся части
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        
+        # Меняем местами только если нашли элемент меньше текущего
+        if min_idx != i:
+            arr[i], arr[min_idx] = arr[min_idx], arr[i]
+            
+    return arr
+
+# Пример запуска:
+data = [29, 10, 14, 37, 13]
+print(selection_sort(data))  # [10, 13, 14, 29, 37]</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. INSERTION SORT -->
+                <div id="panel-insertion" class="algo-panel hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-2xl font-bold">Сортировка вставками (Insertion Sort)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Устойчивый</span>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Работает так же, как игрок сортирует карты в руке. Элементы берутся по одному и вставляются на правильную позицию среди уже отсортированных элементов слева, сдвигая более крупные элементы вправо.
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Лучшее</span>
+                                    <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">O(n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Среднее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Худшее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Память</span>
+                                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">O(1)</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Разбор примера: <code class="font-mono text-slate-800 dark:text-slate-200">[8, 3, 5, 1]</code></div>
+                                <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                                    <div>Берём <strong>3</strong>: вставляем перед 8 → [<span class="text-emerald-500 font-bold">3, 8</span>, 5, 1]</div>
+                                    <div>Берём <strong>5</strong>: сдвигаем 8, вставляем между 3 и 8 → [<span class="text-emerald-500 font-bold">3, 5, 8</span>, 1]</div>
+                                    <div>Берём <strong>1</strong>: сдвигаем 8, 5, 3, вставляем в начало → [<span class="text-emerald-500 font-bold">1, 3, 5, 8</span>]</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-plus-circle mr-1.5"></i><strong>Плюсы:</strong> очень быстр на малых массивах (n &lt; 50) и почти отсортированных данных. Используется внутри Timsort!</div>
+                                <div class="text-rose-700 dark:text-rose-400"><i class="fa-solid fa-minus-circle mr-1.5"></i><strong>Минусы:</strong> на больших случайных массивах проигрывает O(n log n) алгоритмам.</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="relative rounded-2xl overflow-hidden border border-slate-700 flex-1 flex flex-col">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-mono">insertion_sort.py</span>
+                                    <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Копировать
+                                    </button>
+                                </div>
+                                <pre class="m-0 flex-1"><code class="language-python text-sm h-full">def insertion_sort(arr: list[int]) -> list[int]:
+    """Сортировка вставками."""
+    for i in range(1, len(arr)):
+        key = arr[i]  # Текущий элемент для вставки
+        j = i - 1
+        
+        # Сдвигаем элементы отсортированной части вправо,
+        # пока они больше вставляемого элемента key
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+            
+        # Вставляем элемент на освободившееся место
+        arr[j + 1] = key
+        
+    return arr
+
+# Пример запуска:
+data = [12, 11, 13, 5, 6]
+print(insertion_sort(data))  # [5, 6, 11, 12, 13]</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. MERGE SORT -->
+                <div id="panel-merge" class="algo-panel hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-2xl font-bold">Сортировка слиянием (Merge Sort)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Устойчивый</span>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Классический пример парадигмы <strong>«Разделяй и властвуй» (Divide and Conquer)</strong>. Массив рекурсивно делится пополам до подмассивов из 1 элемента, а затем пары отсортированных подмассивов сливаются в один упорядоченный список.
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Лучшее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Среднее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Худшее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Память</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n)</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Разбор примера: <code class="font-mono text-slate-800 dark:text-slate-200">[38, 27, 43, 3]</code></div>
+                                <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                                    <div>1. Деление: [38, 27] и [43, 3] → [38], [27], [43], [3]</div>
+                                    <div>2. Слияние пар: [27, 38] и [3, 43]</div>
+                                    <div>3. Финальное слияние: [<span class="text-emerald-500 font-bold">3, 27, 38, 43</span>]</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-plus-circle mr-1.5"></i><strong>Плюсы:</strong> гарантированное время O(n log n) даже в худшем случае, устойчивость, идеален для связных списков и внешней сортировки файлов.</div>
+                                <div class="text-rose-700 dark:text-rose-400"><i class="fa-solid fa-minus-circle mr-1.5"></i><strong>Минусы:</strong> требует O(n) дополнительной оперативной памяти под временные массивы.</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="relative rounded-2xl overflow-hidden border border-slate-700 flex-1 flex flex-col">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-mono">merge_sort.py</span>
+                                    <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Копировать
+                                    </button>
+                                </div>
+                                <pre class="m-0 flex-1"><code class="language-python text-sm h-full">def merge_sort(arr: list[int]) -> list[int]:
+    """Рекурсивная сортировка слиянием."""
+    if len(arr) <= 1:
+        return arr
+
+    # Делим список пополам
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+
+    return _merge(left, right)
+
+def _merge(left: list[int], right: list[int]) -> list[int]:
+    """Слияние двух отсортированных списков."""
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        # <= сохраняет устойчивость сортировки
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+            
+    # Добавляем остатки одного из списков
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+
+print(merge_sort([38, 27, 43, 3, 9, 82, 10]))</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. QUICK SORT -->
+                <div id="panel-quick" class="algo-panel hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-2xl font-bold">Быстрая сортировка (Quick Sort)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Неустойчивый</span>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Выбирается <strong>опорный элемент (pivot)</strong>. Массив перераспределяется (partition): элементы меньше опорного переносятся влево, больше — вправо. Затем алгоритм рекурсивно применяется к левой и правой частям.
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Лучшее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Среднее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Худшее</span>
+                                    <span class="font-mono font-bold text-rose-600 dark:text-rose-400">O(n²)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Память</span>
+                                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">O(log n)</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Разбор примера: <code class="font-mono text-slate-800 dark:text-slate-200">[10, 80, 30, 90, 40]</code></div>
+                                <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                                    <div>Опорный (pivot) = <strong>40</strong></div>
+                                    <div>Меньше 40: [10, 30] | Опорный: <span class="text-purple-500 font-bold">[40]</span> | Больше 40: [80, 90]</div>
+                                    <div>Рекурсивно сортируем части → [<span class="text-emerald-500 font-bold">10, 30, 40, 80, 90</span>]</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-plus-circle mr-1.5"></i><strong>Плюсы:</strong> один из самых быстрых на практике за счёт отличной локальности кэша процессора и работы in-place.</div>
+                                <div class="text-rose-700 dark:text-rose-400"><i class="fa-solid fa-minus-circle mr-1.5"></i><strong>Минусы:</strong> деградирует до O(n²) при неудачном выборе pivot (например, на уже отсортированном списке, если брать крайний элемент).</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="relative rounded-2xl overflow-hidden border border-slate-700 flex-1 flex flex-col">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-mono">quick_sort.py</span>
+                                    <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Копировать
+                                    </button>
+                                </div>
+                                <pre class="m-0 flex-1"><code class="language-python text-sm h-full">import random
+
+def quick_sort_inplace(arr: list[int], low: int = 0, high: int = None) -> list[int]:
+    """Быстрая сортировка на месте со случайным выбором опорного элемента."""
+    if high is None:
+        high = len(arr) - 1
+
+    if low < high:
+        p = _partition(arr, low, high)
+        quick_sort_inplace(arr, low, p - 1)
+        quick_sort_inplace(arr, p + 1, high)
+    return arr
+
+def _partition(arr: list[int], low: int, high: int) -> int:
+    # Случайный выбор pivot защищает от худшего случая O(n^2)
+    rand_idx = random.randint(low, high)
+    arr[rand_idx], arr[high] = arr[high], arr[rand_idx]
+    
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+            
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+print(quick_sort_inplace([10, 7, 8, 9, 1, 5]))</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. HEAP SORT -->
+                <div id="panel-heap" class="algo-panel hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-2xl font-bold">Пирамидальная сортировка (Heap Sort)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Неустойчивый</span>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Улучшенная сортировка выбором, использующая структуру данных <strong>двоичная куча (Max-Heap)</strong>. Сначала массив преобразуется в кучу (где корень — максимальный элемент), затем корень меняется с последним элементом, размер кучи уменьшается на 1, и свойство кучи восстанавливается (<code class="font-mono">heapify</code>).
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Лучшее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Среднее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Худшее</span>
+                                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">O(n log n)</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 block">Память</span>
+                                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">O(1)</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Разбор примера: <code class="font-mono text-slate-800 dark:text-slate-200">[4, 10, 3, 5, 1]</code></div>
+                                <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                                    <div>1. Построение Max-Heap: [<strong>10</strong>, 5, 3, 4, 1] (максимум в корне)</div>
+                                    <div>2. Меняем 10 и 1 → [1, 5, 3, 4, <span class="text-emerald-500 font-bold">10</span>] → heapify → [<strong>5</strong>, 4, 3, 1, <span class="text-emerald-500 font-bold">10</span>]</div>
+                                    <div>3. Повторяем извлечение корня → [<span class="text-emerald-500 font-bold">1, 3, 4, 5, 10</span>]</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-plus-circle mr-1.5"></i><strong>Плюсы:</strong> сочетает O(n log n) в худшем случае и O(1) по памяти. Используется в системах реального времени.</div>
+                                <div class="text-rose-700 dark:text-rose-400"><i class="fa-solid fa-minus-circle mr-1.5"></i><strong>Минусы:</strong> неустойчив, плохо использует кэш процессора из-за скачков по индексам <code class="font-mono">2i+1</code>.</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="relative rounded-2xl overflow-hidden border border-slate-700 flex-1 flex flex-col">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                                    <span class="font-mono">heap_sort.py</span>
+                                    <button onclick="copyCode(this)" class="hover:text-white transition flex items-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> Копировать
+                                    </button>
+                                </div>
+                                <pre class="m-0 flex-1"><code class="language-python text-sm h-full">def heapify(arr: list[int], n: int, i: int) -> None:
+    """Просеивание элемента вниз для поддержания свойства Max-Heap."""
+    largest = i
+    left = 2 * i + 1
+    right = 2 * i + 2
+
+    if left < n and arr[left] > arr[largest]:
+        largest = left
+    if right < n and arr[right] > arr[largest]:
+        largest = right
+
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)
+
+def heap_sort(arr: list[int]) -> list[int]:
+    """Пирамидальная сортировка на месте."""
+    n = len(arr)
+    # 1. Строим Max-Heap из массива (снизу вверх)
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+
+    # 2. Извлекаем элементы из кучи один за другим
+    for i in range(n - 1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]  # Максимум в конец
+        heapify(arr, i, 0)               # Восстанавливаем кучу
+    return arr
+
+print(heap_sort([12, 11, 13, 5, 6, 7]))</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. НЕ-СРАВНИТЕЛЬНЫЕ АЛГОРИТМЫ: COUNTING SORT & RADIX SORT -->
+        <section id="non-comparison" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-emerald-600 pl-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Быстрее O(n log n)</span>
+                <h2 class="text-2xl sm:text-3xl font-bold mt-1">Не-сравнительные алгоритмы сортировки</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Математически доказано, что любая сортировка сравнениями не может работать быстрее <code class="font-mono">O(n log n)</code>. Но если элементы — целые числа в известном диапазоне, барьер можно обойти!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Counting Sort -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold">Сортировка подсчётом (Counting Sort)</h3>
+                        <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">O(n + k)</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Подсчитывает количество вхождений каждого уникального значения в вспомогательный массив размером <code class="font-mono">k</code> (диапазон значений), а затем восстанавливает отсортированный список. Устойчив при правильной реализации через префиксные суммы.
+                    </p>
+                    <div class="relative rounded-xl overflow-hidden border border-slate-700">
+                        <div class="bg-slate-800 px-3 py-2 flex items-center justify-between text-xs text-slate-400">
+                            <span class="font-mono">counting_sort.py</span>
+                            <button onclick="copyCode(this)" class="hover:text-white transition"><i class="fa-regular fa-copy"></i> Копировать</button>
+                        </div>
+                        <pre class="m-0"><code class="language-python text-xs sm:text-sm">def counting_sort(arr: list[int]) -> list[int]:
+    if not arr:
+        return arr
+    min_val, max_val = min(arr), max(arr)
+    # Массив счётчиков для диапазона [min_val .. max_val]
+    count = [0] * (max_val - min_val + 1)
+    for num in arr:
+        count[num - min_val] += 1
+
+    res = []
+    for idx, freq in enumerate(count):
+        res.extend([idx + min_val] * freq)
+    return res
+
+print(counting_sort([4, 2, 2, 8, 3, 3, 1]))  # [1, 2, 2, 3, 3, 4, 8]</code></pre>
+                    </div>
+                </div>
+
+                <!-- Radix Sort -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold">Поразрядная сортировка (Radix Sort)</h3>
+                        <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">O(d · (n + k))</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Сортирует числа поразрядно: от младшего разряда (единиц) к старшему (LSD) с помощью устойчивой сортировки подсчётом на каждом разряде (<code class="font-mono">d</code> — количество разрядов, <code class="font-mono">k = 10</code> для десятичной системы).
+                    </p>
+                    <div class="relative rounded-xl overflow-hidden border border-slate-700">
+                        <div class="bg-slate-800 px-3 py-2 flex items-center justify-between text-xs text-slate-400">
+                            <span class="font-mono">radix_sort.py</span>
+                            <button onclick="copyCode(this)" class="hover:text-white transition"><i class="fa-regular fa-copy"></i> Копировать</button>
+                        </div>
+                        <pre class="m-0"><code class="language-python text-xs sm:text-sm">def radix_sort(arr: list[int]) -> list[int]:
+    if not arr:
+        return arr
+    max_num = max(arr)
+    exp = 1  # Текущий разряд (1, 10, 100...)
+    while max_num // exp > 0:
+        buckets = [[] for _ in range(10)]
+        for num in arr:
+            digit = (num // exp) % 10
+            buckets[digit].append(num)
+        arr = [num for b in buckets for num in b]
+        exp *= 10
+    return arr
+
+print(radix_sort([170, 45, 75, 90, 802, 24, 2, 66]))</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. СВОДНАЯ СРАВНИТЕЛЬНАЯ ТАБЛИЦА -->
+        <section id="comparison" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-amber-500 pl-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Шпаргалка инженера</span>
+                <h2 class="text-2xl sm:text-3xl font-bold mt-1">Сводная сравнительная таблица алгоритмов</h2>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                                <th class="py-3.5 px-4 font-bold">Алгоритм</th>
+                                <th class="py-3.5 px-4 font-bold">Лучшее время</th>
+                                <th class="py-3.5 px-4 font-bold">Среднее время</th>
+                                <th class="py-3.5 px-4 font-bold">Худшее время</th>
+                                <th class="py-3.5 px-4 font-bold">Доп. память</th>
+                                <th class="py-3.5 px-4 font-bold">Устойчив</th>
+                                <th class="py-3.5 px-4 font-bold">Когда применять</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                            <tr class="bg-blue-50/40 dark:bg-blue-950/20 font-medium">
+                                <td class="py-3.5 px-4 font-bold text-blue-600 dark:text-blue-400">Timsort (Python)</td>
+                                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400">O(n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono">O(n)</td>
+                                <td class="py-3.5 px-4"><span class="text-emerald-600 dark:text-emerald-400 font-bold">Да</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">По умолчанию в 99% задач в Python</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Bubble Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400">O(n)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono">O(1)</td>
+                                <td class="py-3.5 px-4"><span class="text-emerald-600 dark:text-emerald-400 font-bold">Да</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Только в учебных целях</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Selection Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono">O(1)</td>
+                                <td class="py-3.5 px-4"><span class="text-rose-600 dark:text-rose-400">Нет</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Малые списки, где важен минимум записей</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Insertion Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400">O(n)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono">O(1)</td>
+                                <td class="py-3.5 px-4"><span class="text-emerald-600 dark:text-emerald-400 font-bold">Да</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Малые или почти отсортированные данные</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Merge Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono">O(n)</td>
+                                <td class="py-3.5 px-4"><span class="text-emerald-600 dark:text-emerald-400 font-bold">Да</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Связные списки, внешняя сортировка файлов</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Quick Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400">O(n²)</td>
+                                <td class="py-3.5 px-4 font-mono">O(log n)</td>
+                                <td class="py-3.5 px-4"><span class="text-rose-600 dark:text-rose-400">Нет</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Быстрая сортировка массивов в RAM</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Heap Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400">O(n log n)</td>
+                                <td class="py-3.5 px-4 font-mono">O(1)</td>
+                                <td class="py-3.5 px-4"><span class="text-rose-600 dark:text-rose-400">Нет</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Жёсткие ограничения по памяти и гарантия времени</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 font-semibold">Counting Sort</td>
+                                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400">O(n + k)</td>
+                                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400">O(n + k)</td>
+                                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400">O(n + k)</td>
+                                <td class="py-3.5 px-4 font-mono">O(k)</td>
+                                <td class="py-3.5 px-4"><span class="text-emerald-600 dark:text-emerald-400 font-bold">Да</span></td>
+                                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">Целые числа в узком диапазоне (напр. возраст)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ИНТЕРАКТИВНЫЙ БЛОК ТЕСТИРОВАНИЯ -->
+        <section id="quiz" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-purple-600 pl-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Проверка знаний</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mt-1">Итоговый тест по сортировкам в Python</h2>
+                    <p class="text-slate-600 dark:text-slate-400 mt-1">12 вопросов на понимание теории, анализ кода, сложность Big O и особенности Timsort.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-progress-badge" class="px-4 py-2 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono text-sm font-bold border border-purple-200 dark:border-purple-800">
+                        Отвечено: 0 / 12
+                    </span>
+                </div>
+            </div>
+
+            <!-- Контейнер вопросов теста -->
+            <div id="quiz-container" class="space-y-6">
+                <!-- Вопросы генерируются динамически через JS -->
+            </div>
+
+            <!-- Панель завершения и результатов теста -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-md">
+                <div id="quiz-actions" class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Ответьте на все вопросы, чтобы получить подробный разбор и оценку знаний.
+                    </p>
+                    <button id="btn-submit-quiz" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-double"></i> Завершить тест и проверить ответы
+                    </button>
+                </div>
+
+                <!-- Блок с итоговым результатом (скрыт до завершения) -->
+                <div id="quiz-result-box" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-5">
+                            <div id="result-circle" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white flex flex-col items-center justify-center shadow-lg shrink-0">
+                                <span id="result-score" class="text-2xl font-extrabold font-mono">0/12</span>
+                                <span class="text-[10px] uppercase tracking-wider opacity-80">баллов</span>
+                            </div>
+                            <div>
+                                <h3 id="result-title" class="text-2xl font-bold">Отличный результат!</h3>
+                                <p id="result-subtitle" class="text-slate-600 dark:text-slate-400 text-sm mt-1">Подробный разбор каждого вопроса приведён выше в карточках.</p>
+                            </div>
+                        </div>
+                        <button id="btn-restart-quiz" class="w-full md:w-auto px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> Пройти тест заново
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Футер -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300">
+                <i class="fa-brands fa-python text-blue-600 text-lg"></i> PySort.edu — Образовательный портал по алгоритмам
+            </div>
+            <div>Изучайте алгоритмы осознанно. Практикуйтесь с удовольствием.</div>
+        </div>
+    </footer>
+
+    <!-- ОСНОВНОЙ JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Инициализация подсветки кода Highlight.js
+            if (window.hljs) {
+                hljs.highlightAll();
+            }
+
+            // ==========================================
+            // 1. УПРАВЛЕНИЕ ТЕМОЙ И МОБИЛЬНЫМ МЕНЮ
+            // ==========================================
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const htmlEl = document.documentElement;
+
+            // Проверка сохранённой или системной темы
+            if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                const isDark = htmlEl.classList.contains('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            });
+
+            // Мобильное меню
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            // ==========================================
+            // 2. КОПИРОВАНИЕ КОДА (БЕЗ ALERT)
+            // ==========================================
+            window.copyCode = function(btn) {
+                const pre = btn.closest('.relative').querySelector('pre code');
+                const text = pre.innerText;
+
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Код скопирован в буфер обмена!');
+                } catch (err) {
+                    showToast('Не удалось скопировать код');
+                }
+                document.body.removeChild(textarea);
+            };
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-message').textContent = msg;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2500);
+            }
+
+            // ==========================================
+            // 3. ВКЛАДКИ ТЕОРЕТИЧЕСКИХ АЛГОРИТМОВ
+            // ==========================================
+            const algoTabs = document.querySelectorAll('.algo-tab');
+            const algoPanels = document.querySelectorAll('.algo-panel');
+
+            algoTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.getAttribute('data-target');
+                    algoTabs.forEach(t => {
+                        t.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                        t.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                    });
+                    tab.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                    tab.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+
+                    algoPanels.forEach(p => p.classList.add('hidden'));
+                    document.getElementById(targetId).classList.remove('hidden');
+                });
+            });
+
+            // ==========================================
+            // 4. ИНТЕРАКТИВНЫЙ ВИЗУАЛИЗАТОР СОРТИРОВОК
+            // ==========================================
+            const barsContainer = document.getElementById('bars-container');
+            const algoSelect = document.getElementById('algo-select');
+            const sizeSlider = document.getElementById('array-size');
+            const sizeVal = document.getElementById('size-val');
+            const speedSlider = document.getElementById('anim-speed');
+            const speedVal = document.getElementById('speed-val');
+            const btnShuffle = document.getElementById('btn-shuffle');
+            const btnStart = document.getElementById('btn-start');
+
+            const statComparisons = document.getElementById('stat-comparisons');
+            const statSwaps = document.getElementById('stat-swaps');
+            const statComplexity = document.getElementById('stat-complexity');
+
+            let array = [];
+            let isSorting = false;
+            let abortController = null;
+            let comparisons = 0;
+            let swaps = 0;
+
+            const complexityMap = {
+                bubble: 'O(n²)',
+                selection: 'O(n²)',
+                insertion: 'O(n²)',
+                merge: 'O(n log n)',
+                quick: 'O(n log n)',
+                heap: 'O(n log n)'
+            };
+
+            function getDelay() {
+                // Преобразуем значение ползунка (1..100) в задержку мс (350мс .. 8мс)
+                const val = parseInt(speedSlider.value, 10);
+                return Math.max(8, Math.round(360 - val * 3.5));
+            }
+
+            function updateSpeedLabel() {
+                const val = parseInt(speedSlider.value, 10);
+                if (val < 30) speedVal.textContent = 'Медленно';
+                else if (val < 75) speedVal.textContent = 'Средняя';
+                else speedVal.textContent = 'Быстро';
+            }
+
+            function resetStats() {
+                comparisons = 0;
+                swaps = 0;
+                statComparisons.textContent = '0';
+                statSwaps.textContent = '0';
+                statComplexity.textContent = complexityMap[algoSelect.value];
+            }
+
+            function generateArray() {
+                if (abortController) {
+                    abortController.abort();
+                }
+                isSorting = false;
+                btnStart.disabled = false;
+                btnStart.innerHTML = '<i class="fa-solid fa-play"></i> Старт';
+                btnStart.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                const size = parseInt(sizeSlider.value, 10);
+                sizeVal.textContent = size;
+                array = [];
+                for (let i = 0; i < size; i++) {
+                    array.push(Math.floor(Math.random() * 90) + 10);
+                }
+                resetStats();
+                renderBars();
+            }
+
+            function renderBars(highlights = {}) {
+                barsContainer.innerHTML = '';
+                const showNumbers = array.length <= 24;
+                array.forEach((val, idx) => {
+                    const bar = document.createElement('div');
+                    bar.style.height = `${val}%`;
+                    bar.className = 'flex-1 rounded-t-md transition-colors duration-75 flex items-end justify-center pb-1 text-[10px] font-mono font-bold text-slate-900 select-none ';
+
+                    if (highlights.sorted && highlights.sorted.includes(idx)) {
+                        bar.className += 'bg-emerald-400';
+                    } else if (highlights.pivot === idx) {
+                        bar.className += 'bg-purple-500 text-white';
+                    } else if (highlights.swap && highlights.swap.includes(idx)) {
+                        bar.className += 'bg-rose-500 text-white';
+                    } else if (highlights.compare && highlights.compare.includes(idx)) {
+                        bar.className += 'bg-amber-400';
+                    } else {
+                        bar.className += 'bg-blue-500 text-white';
+                    }
+
+                    if (showNumbers) {
+                        bar.textContent = val;
+                    }
+                    barsContainer.appendChild(bar);
+                });
+            }
+
+            function sleep(ms, signal) {
+                return new Promise((resolve, reject) => {
+                    if (signal && signal.aborted) {
+                        return reject(new DOMException('Aborted', 'AbortError'));
+                    }
+                    const id = setTimeout(resolve, ms);
+                    if (signal) {
+                        signal.addEventListener('abort', () => {
+                            clearTimeout(id);
+                            reject(new DOMException('Aborted', 'AbortError'));
+                        }, { once: true });
+                    }
+                });
+            }
+
+            // Алгоритмы визуализации
+            async function visBubbleSort(signal) {
+                const n = array.length;
+                const sorted = [];
+                for (let i = 0; i < n; i++) {
+                    let swapped = false;
+                    for (let j = 0; j < n - i - 1; j++) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [j, j + 1], sorted });
+                        await sleep(getDelay(), signal);
+
+                        if (array[j] > array[j + 1]) {
+                            [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                            swaps++;
+                            statSwaps.textContent = swaps;
+                            swapped = true;
+                            renderBars({ swap: [j, j + 1], sorted });
+                            await sleep(getDelay(), signal);
+                        }
+                    }
+                    sorted.push(n - i - 1);
+                    if (!swapped) {
+                        for (let k = 0; k < n - i - 1; k++) sorted.push(k);
+                        break;
+                    }
+                }
+                renderBars({ sorted: array.map((_, i) => i) });
+            }
+
+            async function visSelectionSort(signal) {
+                const n = array.length;
+                const sorted = [];
+                for (let i = 0; i < n - 1; i++) {
+                    let minIdx = i;
+                    for (let j = i + 1; j < n; j++) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [j, minIdx], pivot: i, sorted });
+                        await sleep(getDelay(), signal);
+                        if (array[j] < array[minIdx]) {
+                            minIdx = j;
+                        }
+                    }
+                    if (minIdx !== i) {
+                        [array[i], array[minIdx]] = [array[minIdx], array[i]];
+                        swaps++;
+                        statSwaps.textContent = swaps;
+                        renderBars({ swap: [i, minIdx], sorted });
+                        await sleep(getDelay(), signal);
+                    }
+                    sorted.push(i);
+                }
+                renderBars({ sorted: array.map((_, i) => i) });
+            }
+
+            async function visInsertionSort(signal) {
+                const n = array.length;
+                for (let i = 1; i < n; i++) {
+                    let key = array[i];
+                    let j = i - 1;
+                    renderBars({ pivot: i });
+                    await sleep(getDelay(), signal);
+
+                    while (j >= 0) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [j, j + 1] });
+                        await sleep(getDelay(), signal);
+
+                        if (array[j] > key) {
+                            array[j + 1] = array[j];
+                            swaps++;
+                            statSwaps.textContent = swaps;
+                            renderBars({ swap: [j + 1] });
+                            await sleep(getDelay(), signal);
+                            j--;
+                        } else {
+                            break;
+                        }
+                    }
+                    array[j + 1] = key;
+                    swaps++;
+                    statSwaps.textContent = swaps;
+                }
+                renderBars({ sorted: array.map((_, i) => i) });
+            }
+
+            async function visMergeSort(signal) {
+                async function merge(l, m, r) {
+                    const left = array.slice(l, m + 1);
+                    const right = array.slice(m + 1, r + 1);
+                    let i = 0, j = 0, k = l;
+
+                    while (i < left.length && j < right.length) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [l + i, m + 1 + j] });
+                        await sleep(getDelay(), signal);
+
+                        if (left[i] <= right[j]) {
+                            array[k] = left[i++];
+                        } else {
+                            array[k] = right[j++];
+                        }
+                        swaps++;
+                        statSwaps.textContent = swaps;
+                        renderBars({ swap: [k] });
+                        await sleep(getDelay(), signal);
+                        k++;
+                    }
+                    while (i < left.length) {
+                        array[k] = left[i++];
+                        swaps++;
+                        statSwaps.textContent = swaps;
+                        renderBars({ swap: [k] });
+                        await sleep(getDelay(), signal);
+                        k++;
+                    }
+                    while (j < right.length) {
+                        array[k] = right[j++];
+                        swaps++;
+                        statSwaps.textContent = swaps;
+                        renderBars({ swap: [k] });
+                        await sleep(getDelay(), signal);
+                        k++;
+                    }
+                }
+
+                async function sort(l, r) {
+                    if (l >= r) return;
+                    const m = Math.floor((l + r) / 2);
+                    await sort(l, m);
+                    await sort(m + 1, r);
+                    await merge(l, m, r);
+                }
+
+                await sort(0, array.length - 1);
+                renderBars({ sorted: array.map((_, i) => i) });
+            }
+
+            async function visQuickSort(signal) {
+                const sorted = [];
+                async function partition(low, high) {
+                    const pivot = array[high];
+                    let i = low - 1;
+                    for (let j = low; j < high; j++) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [j], pivot: high, sorted });
+                        await sleep(getDelay(), signal);
+
+                        if (array[j] <= pivot) {
+                            i++;
+                            [array[i], array[j]] = [array[j], array[i]];
+                            swaps++;
+                            statSwaps.textContent = swaps;
+                            renderBars({ swap: [i, j], pivot: high, sorted });
+                            await sleep(getDelay(), signal);
+                        }
+                    }
+                    [array[i + 1], array[high]] = [array[high], array[i + 1]];
+                    swaps++;
+                    statSwaps.textContent = swaps;
+                    sorted.push(i + 1);
+                    renderBars({ swap: [i + 1, high], sorted });
+                    await sleep(getDelay(), signal);
+                    return i + 1;
+                }
+
+                async function sort(low, high) {
+                    if (low < high) {
+                        const p = await partition(low, high);
+                        await sort(low, p - 1);
+                        await sort(p + 1, high);
+                    } else if (low === high) {
+                        sorted.push(low);
+                    }
+                }
+
+                await sort(0, array.length - 1);
+                renderBars({ sorted: array.map((_, i) => i) });
+            }
+
+            async function visHeapSort(signal) {
+                const n = array.length;
+                const sorted = [];
+
+                async function heapify(size, i) {
+                    let largest = i;
+                    const l = 2 * i + 1;
+                    const r = 2 * i + 2;
+
+                    if (l < size) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [l, largest], sorted });
+                        await sleep(getDelay(), signal);
+                        if (array[l] > array[largest]) largest = l;
+                    }
+                    if (r < size) {
+                        comparisons++;
+                        statComparisons.textContent = comparisons;
+                        renderBars({ compare: [r, largest], sorted });
+                        await sleep(getDelay(), signal);
+                        if (array[r] > array[largest]) largest = r;
+                    }
+                    if (largest !== i) {
+                        [array[i], array[largest]] = [array[largest], array[i]];
+                        swaps++;
+                        statSwaps.textContent = swaps;
+                        renderBars({ swap: [i, largest], sorted });
+                        await sleep(getDelay(), signal);
+                        await heapify(size, largest);
+                    }
+                }
+
+                for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+                    await heapify(n, i);
+                }
+
+                for (let i = n - 1; i > 0; i--) {
+                    [array[0], array[i]] = [array[i], array[0]];
+                    swaps++;
+                    statSwaps.textContent = swaps;
+                    sorted.push(i);
+                    renderBars({ swap: [0, i], sorted });
+                    await sleep(getDelay(), signal);
+                    await heapify(i, 0);
+                }
+                renderBars({ sorted: array.map((_, i) => i) });
+            }
+
+            btnStart.addEventListener('click', async () => {
+                if (isSorting) return;
+                isSorting = true;
+                abortController = new AbortController();
+                btnStart.disabled = true;
+                btnStart.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Сортировка...';
+                btnStart.classList.add('opacity-50', 'cursor-not-allowed');
+                resetStats();
+
+                const algo = algoSelect.value;
+                try {
+                    if (algo === 'bubble') await visBubbleSort(abortController.signal);
+                    else if (algo === 'selection') await visSelectionSort(abortController.signal);
+                    else if (algo === 'insertion') await visInsertionSort(abortController.signal);
+                    else if (algo === 'merge') await visMergeSort(abortController.signal);
+                    else if (algo === 'quick') await visQuickSort(abortController.signal);
+                    else if (algo === 'heap') await visHeapSort(abortController.signal);
+                } catch (e) {
+                    if (e.name !== 'AbortError') console.error(e);
+                } finally {
+                    isSorting = false;
+                    btnStart.disabled = false;
+                    btnStart.innerHTML = '<i class="fa-solid fa-play"></i> Старт';
+                    btnStart.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            });
+
+            btnShuffle.addEventListener('click', generateArray);
+            sizeSlider.addEventListener('input', generateArray);
+            speedSlider.addEventListener('input', updateSpeedLabel);
+            algoSelect.addEventListener('change', () => {
+                statComplexity.textContent = complexityMap[algoSelect.value];
+            });
+
+            // Инициализация визуализатора при загрузке
+            updateSpeedLabel();
+            generateArray();
+
+            // ==========================================
+            // 5. ИНТЕРАКТИВНЫЙ ТЕСТ (12 ВОПРОСОВ)
+            // ==========================================
+            const quizData = [
+                {
+                    q: "Что вернёт следующий код на Python?",
+                    code: "nums = [3, 1, 2]\nresult = nums.sort()\nprint(result)",
+                    options: [
+                        "[1, 2, 3]",
+                        "None",
+                        "[3, 1, 2]",
+                        "Ошибку TypeError"
+                    ],
+                    correct: 1,
+                    explanation: "Метод list.sort() сортирует список на месте (in-place) и всегда возвращает None. Чтобы получить новый отсортированный список, нужно использовать функцию sorted(nums)."
+                },
+                {
+                    q: "Какой алгоритм лежит в основе встроенных функций sort() и sorted() в Python?",
+                    options: [
+                        "Quick Sort (Быстрая сортировка)",
+                        "Heap Sort (Пирамидальная сортировка)",
+                        "Timsort (гибрид Merge Sort и Insertion Sort)",
+                        "Radix Sort (Поразрядная сортировка)"
+                    ],
+                    correct: 2,
+                    explanation: "В Python используется Timsort — гибридный устойчивый алгоритм, сочетающий сортировку слиянием (Merge Sort) и сортировку вставками (Insertion Sort)."
+                },
+                {
+                    q: "Что означает свойство «устойчивости» (stability) алгоритма сортировки?",
+                    options: [
+                        "Алгоритм всегда работает за O(n log n) независимо от входных данных",
+                        "Алгоритм не требует дополнительной оперативной памяти",
+                        "Элементы с одинаковыми ключами сохраняют свой исходный взаимный порядок",
+                        "Алгоритм не вызывает переполнения стека рекурсии"
+                    ],
+                    correct: 2,
+                    explanation: "Устойчивая (стабильная) сортировка гарантирует, что если два элемента равны по ключу сортировки, их относительный порядок после сортировки останется таким же, как в исходном массиве."
+                },
+                {
+                    q: "Какой из перечисленных алгоритмов является НЕУСТОЙЧИВЫМ в своей классической реализации?",
+                    options: [
+                        "Merge Sort (Сортировка слиянием)",
+                        "Insertion Sort (Сортировка вставками)",
+                        "Bubble Sort (Сортировка пузырьком)",
+                        "Quick Sort (Быстрая сортировка)"
+                    ],
+                    correct: 3,
+                    explanation: "Quick Sort (как и Selection Sort и Heap Sort) выполняет перестановки элементов на больших расстояниях, из-за чего равные элементы могут поменяться местами друг с другом."
+                },
+                {
+                    q: "Какова временная сложность сортировки вставками (Insertion Sort) в ЛУЧШЕМ случае (когда массив уже отсортирован)?",
+                    options: [
+                        "O(1)",
+                        "O(n)",
+                        "O(n log n)",
+                        "O(n²)"
+                    ],
+                    correct: 1,
+                    explanation: "Если массив уже отсортирован, внутренний цикл while ни разу не выполнится — произойдёт ровно n - 1 сравнений, что даёт линейную сложность O(n)."
+                },
+                {
+                    q: "Что выведет этот фрагмент кода с параметром key?",
+                    code: 'words = ["банан", "кот", "яблоко", "дом"]\nprint(sorted(words, key=len))',
+                    options: [
+                        "['банан', 'дом', 'кот', 'яблоко']",
+                        "['кот', 'дом', 'банан', 'яблоко']",
+                        "['дом', 'кот', 'банан', 'яблоко']",
+                        "['яблоко', 'банан', 'кот', 'дом']"
+                    ],
+                    correct: 1,
+                    explanation: "Слова 'кот' и 'дом' имеют одинаковую длину 3. Поскольку sorted() использует устойчивый алгоритм Timsort, 'кот' останется перед 'дом'."
+                },
+                {
+                    q: "Какой алгоритм сортировки совершает минимально возможное количество операций записи/перестановки (не более n - 1)?",
+                    options: [
+                        "Bubble Sort",
+                        "Selection Sort",
+                        "Merge Sort",
+                        "Insertion Sort"
+                    ],
+                    correct: 1,
+                    explanation: "Сортировка выбором (Selection Sort) на каждом из n - 1 проходов находит индекс минимума и делает максимум одну перестановку."
+                },
+                {
+                    q: "Какая дополнительная память (Space Complexity) требуется классической сортировке слиянием (Merge Sort)?",
+                    options: [
+                        "O(1)",
+                        "O(log n)",
+                        "O(n)",
+                        "O(n²)"
+                    ],
+                    correct: 2,
+                    explanation: "Merge Sort требует O(n) дополнительной памяти для создания временных подмассивов при слиянии."
+                },
+                {
+                    q: "В каком случае классический Quick Sort деградирует до квадратичной сложности O(n²)?",
+                    options: [
+                        "Когда в массиве чётное количество элементов",
+                        "Когда в качестве опорного (pivot) всегда выбирается крайний элемент, а массив уже отсортирован",
+                        "Когда все элементы массива уникальны",
+                        "Quick Sort никогда не работает за O(n²)"
+                    ],
+                    correct: 1,
+                    explanation: "Если pivot оказывается минимальным или максимальным элементом на каждом шаге (например, на отсортированном списке при выборе первого/последнего элемента), массив делится на части размером n-1 и 0, что даёт O(n²)."
+                },
+                {
+                    q: "Какой тип данных вернёт вызов sorted((5, 2, 8))?",
+                    options: [
+                        "tuple (кортеж)",
+                        "list (список)",
+                        "set (множество)",
+                        "generator (генератор)"
+                    ],
+                    correct: 1,
+                    explanation: "Встроенная функция sorted() принимает любой итерируемый объект (кортеж, строку, множество, словарь), но всегда возвращает новый список (list)."
+                },
+                {
+                    q: "Дан массив [7, 2, 5, 1]. Как он будет выглядеть после ПЕРВОГО полного прохода сортировки пузырьком (Bubble Sort) по возрастанию?",
+                    options: [
+                        "[1, 2, 5, 7]",
+                        "[2, 5, 1, 7]",
+                        "[2, 7, 5, 1]",
+                        "[1, 7, 2, 5]"
+                    ],
+                    correct: 1,
+                    explanation: "Сравнения первого прохода: (7,2)→[2,7,5,1], затем (7,5)→[2,5,7,1], затем (7,1)→[2,5,1,7]. Наибольший элемент 7 всплыл в самый конец."
+                },
+                {
+                    q: "Почему сортировка подсчётом (Counting Sort) работает за O(n + k), обходя теоретический нижний предел O(n log n)?",
+                    options: [
+                        "Она использует многопоточность процессора",
+                        "Она не использует попарные сравнения элементов друг с другом",
+                        "Она основана на бинарном поиске",
+                        "Она работает только в Python 3.12+"
+                    ],
+                    correct: 1,
+                    explanation: "Теорема о нижней границе O(n log n) применима только к алгоритмам, основанным на сравнениях. Counting Sort и Radix Sort используют значения элементов как индексы массива."
+                }
+            ];
+
+            const quizContainer = document.getElementById('quiz-container');
+            const progressBadge = document.getElementById('quiz-progress-badge');
+            const btnSubmitQuiz = document.getElementById('btn-submit-quiz');
+            const btnRestartQuiz = document.getElementById('btn-restart-quiz');
+            const quizActions = document.getElementById('quiz-actions');
+            const quizResultBox = document.getElementById('quiz-result-box');
+
+            let userAnswers = {};
+            let quizSubmitted = false;
+
+            function renderQuiz() {
+                quizContainer.innerHTML = '';
+                userAnswers = {};
+                quizSubmitted = false;
+                updateProgressBadge();
+                quizActions.classList.remove('hidden');
+                quizResultBox.classList.add('hidden');
+
+                quizData.forEach((item, qIdx) => {
+                    const card = document.createElement('div');
+                    card.id = `q-card-${qIdx}`;
+                    card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm transition-all';
+
+                    let codeHtml = '';
+                    if (item.code) {
+                        codeHtml = `
+                            <div class="my-3 rounded-xl overflow-hidden border border-slate-700">
+                                <pre class="m-0"><code class="language-python text-xs sm:text-sm">${item.code}</code></pre>
+                            </div>
+                        `;
+                    }
+
+                    const optionsHtml = item.options.map((opt, oIdx) => `
+                        <label id="opt-${qIdx}-${oIdx}" class="quiz-option flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-500 cursor-pointer transition select-none">
+                            <input type="radio" name="question-${qIdx}" value="${oIdx}" class="w-4 h-4 accent-purple-600 cursor-pointer">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">${opt}</span>
+                        </label>
+                    `).join('');
+
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-4 mb-3">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                <span class="text-purple-600 dark:text-purple-400 font-mono mr-1.5">#${qIdx + 1}.</span>${item.q}
+                            </h3>
+                            <span id="q-status-${qIdx}" class="hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold"></span>
+                        </div>
+                        ${codeHtml}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                            ${optionsHtml}
+                        </div>
+                        <div id="q-exp-${qIdx}" class="hidden mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300">
+                            <strong class="text-slate-900 dark:text-white block mb-1"><i class="fa-solid fa-lightbulb text-amber-400 mr-1.5"></i>Пояснение:</strong>
+                            ${item.explanation}
+                        </div>
+                    `;
+
+                    quizContainer.appendChild(card);
+                });
+
+                // Подсветка кода внутри вопросов
+                if (window.hljs) {
+                    quizContainer.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+                }
+
+                // Слушатели выбора ответов
+                quizContainer.querySelectorAll('input[type="radio"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        if (quizSubmitted) return;
+                        const qIdx = parseInt(e.target.name.split('-')[1], 10);
+                        const oIdx = parseInt(e.target.value, 10);
+                        userAnswers[qIdx] = oIdx;
+
+                        // Визуальное выделение выбранного варианта
+                        for (let i = 0; i < quizData[qIdx].options.length; i++) {
+                            const lbl = document.getElementById(`opt-${qIdx}-${i}`);
+                            if (i === oIdx) {
+                                lbl.classList.add('bg-purple-50', 'dark:bg-purple-950/40', 'border-purple-500');
+                            } else {
+                                lbl.classList.remove('bg-purple-50', 'dark:bg-purple-950/40', 'border-purple-500');
+                            }
+                        }
+                        updateProgressBadge();
+                    });
+                });
+            }
+
+            function updateProgressBadge() {
+                const answeredCount = Object.keys(userAnswers).length;
+                progressBadge.textContent = `Отвечено: ${answeredCount} / ${quizData.length}`;
+            }
+
+            btnSubmitQuiz.addEventListener('click', () => {
+                const answeredCount = Object.keys(userAnswers).length;
+                if (answeredCount < quizData.length) {
+                    showToast(`Ответьте на все вопросы (${answeredCount} из ${quizData.length})`);
+                    // Скролл к первому неотвеченному вопросу
+                    for (let i = 0; i < quizData.length; i++) {
+                        if (userAnswers[i] === undefined) {
+                            document.getElementById(`q-card-${i}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            break;
+                        }
+                    }
+                    return;
+                }
+
+                quizSubmitted = true;
+                let score = 0;
+
+                quizData.forEach((item, qIdx) => {
+                    const userChoice = userAnswers[qIdx];
+                    const isCorrect = userChoice === item.correct;
+                    if (isCorrect) score++;
+
+                    const card = document.getElementById(`q-card-${qIdx}`);
+                    const statusBadge = document.getElementById(`q-status-${qIdx}`);
+                    const expBox = document.getElementById(`q-exp-${qIdx}`);
+
+                    statusBadge.classList.remove('hidden');
+                    expBox.classList.remove('hidden');
+
+                    // Блокируем радиокнопки
+                    card.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+
+                    // Подсвечиваем правильный и неправильный ответы
+                    const correctLbl = document.getElementById(`opt-${qIdx}-${item.correct}`);
+                    correctLbl.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-purple-50', 'dark:bg-purple-950/40', 'border-purple-500');
+                    correctLbl.classList.add('bg-emerald-50', 'dark:bg-emerald-950/40', 'border-emerald-500', 'ring-1', 'ring-emerald-500');
+
+                    if (isCorrect) {
+                        statusBadge.textContent = 'Верно';
+                        statusBadge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+                        card.classList.add('border-emerald-300', 'dark:border-emerald-800');
+                    } else {
+                        statusBadge.textContent = 'Ошибка';
+                        statusBadge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300';
+                        card.classList.add('border-rose-300', 'dark:border-rose-800');
+
+                        const wrongLbl = document.getElementById(`opt-${qIdx}-${userChoice}`);
+                        wrongLbl.classList.remove('bg-purple-50', 'dark:bg-purple-950/40', 'border-purple-500');
+                        wrongLbl.classList.add('bg-rose-50', 'dark:bg-rose-950/40', 'border-rose-500');
+                    }
+                });
+
+                // Отображение итогового блока
+                quizActions.classList.add('hidden');
+                quizResultBox.classList.remove('hidden');
+                document.getElementById('result-score').textContent = `${score}/${quizData.length}`;
+
+                const titleEl = document.getElementById('result-title');
+                const subEl = document.getElementById('result-subtitle');
+                if (score === quizData.length) {
+                    titleEl.textContent = 'Безупречный результат! Вы мастер сортировок!';
+                    subEl.textContent = 'Вы ответили правильно на все 12 вопросов. Отличное знание Python и алгоритмов!';
+                } else if (score >= 9) {
+                    titleEl.textContent = 'Отличный уровень подготовки!';
+                    subEl.textContent = 'Вы уверенно разбираетесь в алгоритмах и Timsort. Просмотрите пояснения к оставшимся вопросам.';
+                } else if (score >= 6) {
+                    titleEl.textContent = 'Хороший результат, но есть куда расти';
+                    subEl.textContent = 'Изучите пояснения выше и повторите разделы про сложность Big O и устойчивость.';
+                } else {
+                    titleEl.textContent = 'Рекомендуем повторить теорию';
+                    subEl.textContent = 'Прочитайте карточки алгоритмов и запустите визуализатор, а затем попробуйте пройти тест снова.';
+                }
+
+                quizResultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            btnRestartQuiz.addEventListener('click', () => {
+                renderQuiz();
+                document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Инициализация теста при загрузке
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
